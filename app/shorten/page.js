@@ -7,35 +7,36 @@ const Shorten = () => {
     const [shorturl, setshorturl] = useState("")
     const [generated, setGenerated] = useState("")
 
-    const generate = () => {
-        const myHeaders = new Headers();
-        myHeaders.append("Content-Type", "application/json");
-
-        const raw = JSON.stringify({
-            "url": url,
-            "shorturl": shorturl
-        });
-
-        const requestOptions = {
+const generate = async () => {
+    try {
+        const res = await fetch("/api/generate", {
             method: "POST",
-            headers: myHeaders,
-            body: raw,
-            redirect: "follow"
-        };
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                url: url,
+                shorturl: shorturl
+            }),
+        })
 
-        fetch("/api/generate", requestOptions)
-            .then((response) => response.json())
-            .then((result) => {
-                setGenerated(`${process.env.NEXT_PUBLIC_HOST}/${shorturl}`)
-                seturl("")   
-                setshorturl("")
-                console.log(result)
-                alert(result.message)
-            
-            })
-            .catch((error) => console.error(error));
+        const result = await res.json()
+
+        console.log(result)
+
+        if (result.success) {
+            setGenerated(`${process.env.NEXT_PUBLIC_HOST}/${shorturl}`)
+            seturl("")
+            setshorturl("")
+        }
+
+        alert(result.message)
+
+    } catch (error) {
+        console.error("Error:", error)
+        alert("Something went wrong. Check console.")
     }
-
+}
 
     return (
         <div className='mx-auto max-w-lg bg-purple-100 my-16 p-8 rounded-lg flex flex-col gap-4'>
